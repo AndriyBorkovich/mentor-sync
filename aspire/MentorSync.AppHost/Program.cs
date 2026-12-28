@@ -26,6 +26,7 @@ if (!builder.ExecutionContext.IsPublishMode)
 {
 	postgres = postgres.RunAsContainer(b =>
 	{
+		b.WithImageTag("17.6");
 		b.WithPgAdmin(cb =>
 			cb.WithImageTag("latest").WithLifetime(ContainerLifetime.Persistent));
 		b.WithDataVolume(name: "postgres-data", isReadOnly: false);
@@ -58,14 +59,14 @@ builder.AddBicepTemplate(name: "communication-service", "../bicep-templates/comm
 var smtpConnectionString = builder.Configuration.GetValue<string>("cs-connectionString");
 
 // migrations service
-builder.AddProject<Projects.MentorSync_MigrationService>("migration-service")
+builder.AddDotnetProject("migration-service", "../../src/MentorSync.MigrationService/MentorSync.MigrationService.csproj")
 	.WithReference(postgresDb)
 	.WaitFor(postgresDb);
 
 var uiPort = builder.Configuration.GetValue<int>("UI_PORT");
 
 // API project
-var api = builder.AddProject<Projects.MentorSync_API>("api")
+var api = builder.AddDotnetProject("api", "../../src/MentorSync.API/MentorSync.API.csproj")
 	.WithExternalHttpEndpoints()
 	.WithReference(blobs)
 	.WaitFor(blobs)
@@ -76,15 +77,23 @@ var api = builder.AddProject<Projects.MentorSync_API>("api")
 	.WithEnvironment("ConnectionStrings__EmailService", smtpConnectionString)
 	.WithEnvironment(name: "UI_PORT", value: uiPort.ToString(CultureInfo.InvariantCulture));
 
-// React + Vite Frontend project
-builder.AddNpmApp(name: "ui", workingDirectory: "../../src/MentorSync.UI", scriptName: "dev")
-	.WithReference(api)
-	.WaitFor(api)
-	.WithEnvironment("BROWSER", "none")
-	.WithEnvironment("VITE_API_URL", api.GetEndpoint("https"))
-	.WithHttpEndpoint(port: uiPort, env: "VITE_PORT")
-	.WithExternalHttpEndpoints()
-	.WithNpmPackageInstallation()
-	.PublishAsDockerFile();
+const string uiDirectory = "../../src/MentorSync.UI";
+
+if (builder.ExecutionContext.IsPublishMode)
+{
+	builder.AddDockerfile("ui", uiDirectory)
+		.WithReference(api)
+		.WithHttpEndpoint(targetPort: 8000)
+		.WithExternalHttpEndpoints();
+}
+else
+{
+	builder.AddViteApp(name: "ui", appDirectory: uiDirectory)
+		.WithReference(api)
+		.WaitFor(api)
+		.WithEnvironment("BROWSER", "none")
+		.WithEndpoint("http", endpoint => endpoint.Port = uiPort)
+		.WithExternalHttpEndpoints();
+}
 
 await builder.Build().RunAsync().ConfigureAwait(false);

@@ -37,13 +37,31 @@ jobs:
                     - language: actions
                       build-mode: none
                     - language: csharp
-                      build-mode: autobuild
+                      build-mode: manual
                     - language: javascript-typescript
                       build-mode: none
 
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
+
+            - name: Setup .NET
+              if: matrix.language == 'csharp'
+              uses: actions/setup-dotnet@v4
+              with:
+                  global-json-file: global.json
+
+            - name: Install matching Aspire CLI and bundle
+              if: matrix.language == 'csharp'
+              shell: pwsh
+              run: |
+                  $PSNativeCommandUseErrorActionPreference = $true
+                  $packages = [xml](Get-Content -Raw Directory.Packages.props)
+                  $version = $packages.SelectSingleNode("//PackageVersion[@Include='Aspire.Hosting.AppHost']").GetAttribute("Version")
+                  $cliPath = Join-Path $env:RUNNER_TEMP "aspire-tools"
+                  dotnet tool install Aspire.Cli --version $version --tool-path $cliPath
+                  & (Join-Path $cliPath "aspire") setup
+                  $cliPath >> $env:GITHUB_PATH
 
             - name: Initialize CodeQL
               uses: github/codeql-action/init@v4
@@ -52,6 +70,12 @@ jobs:
                   dependency-caching: true
                   build-mode: ${{ matrix.build-mode }}
                   queries: security-extended,security-and-quality
+
+            - name: Build C# for CodeQL
+              if: matrix.language == 'csharp'
+              run: |
+                  dotnet restore MentorSync.slnx --locked-mode
+                  dotnet build MentorSync.slnx --no-restore --no-incremental --disable-build-servers
 
             - name: Perform CodeQL Analysis
               uses: github/codeql-action/analyze@v4

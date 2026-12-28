@@ -7,7 +7,7 @@ This guide explains exactly how to work in MentorSync with automated versioning,
 1. Create a branch → implement changes → commit using Conventional Commits.
 2. For MINOR bump add `(MINOR)`; for MAJOR bump add `(MAJOR)` in the subject.
 3. Open a PR to `master` → the PR bot comments the “next version”.
-4. Merge PR → workflow tags the repo, creates a Release, and updates `CHANGELOG.md`.
+4. Merge PR → workflow tags the repo and publishes a GitHub Release with generated notes.
 
 ## One‑Time Setup (maintainers)
 
@@ -45,11 +45,10 @@ This guide explains exactly how to work in MentorSync with automated versioning,
         - Tags the repo (prefix `v`)
         - Builds release notes/changelog
         - Creates a GitHub Release
-        - Updates `CHANGELOG.md` (skips gracefully if empty)
 
 5. Verify
     - Check Releases and Tags on GitHub
-    - `CHANGELOG.md` gets a new section for the version
+    - Open the GitHub Release to read the changelog for that version.
 
 ## Commit Rules That Drive Bumps
 
@@ -86,7 +85,6 @@ Notes:
 
 -   Tag: `vX.Y.Z` (or `vX.Y.Z-rcN` if pre-release suffix is enabled in the workflow)
 -   GitHub Release with auto-generated notes
--   `CHANGELOG.md` entry prepended with the new version and changes
 
 Tip: If you want plain tags without `-rcN`, remove the `version_format` line from `semantic-versioning.yml`.
 
@@ -107,9 +105,6 @@ Tip: If you want plain tags without `-rcN`, remove the `version_format` line fro
 
     -   Check Actions logs for `semantic-versioning.yml` on the merge commit
     -   Confirm your commits used `(MINOR)`/`(MAJOR)` or that patch-worthy changes exist
-
--   Changelog step “nothing to commit”
-    -   That’s OK—our script exits successfully when no content is produced.
 
 ## Cheat Sheet
 

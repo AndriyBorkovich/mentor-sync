@@ -214,7 +214,7 @@ v1.2.3
 
 **Automatic Releases**: Versions are calculated from commit messages and released automatically via [GitHub Actions](.github/workflows/semantic-versioning.yml).
 
-📋 **[View Release History](https://github.com/AndriyBorkovich/mentor-sync/releases)**
+📋 **[Changelog and release notes on GitHub Releases](https://github.com/AndriyBorkovich/mentor-sync/releases)**
 
 ## 🔧 Project Structure
 

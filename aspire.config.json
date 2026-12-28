@@ -1,0 +1,5 @@
+{
+    "appHost": {
+        "path": "aspire\\MentorSync.AppHost\\MentorSync.AppHost.csproj"
+    }
+}
