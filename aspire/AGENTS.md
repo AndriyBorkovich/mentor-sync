@@ -5,6 +5,7 @@ This subtree owns local orchestration, service wiring, Azure Developer CLI confi
 ## Orchestration
 
 - Keep the AppHost and integration packages aligned on Aspire 17 and target .NET 10. The Azure Developer CLI workflow consumes the AppHost's deployment manifest.
+- Use `Microsoft.NET.Sdk` with explicit `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet` packages. Register .NET services by project path with `AddDotnetProject`.
 - Treat `MentorSync.AppHost/Program.cs` as the source of truth for resource names and dependencies: PostgreSQL, MongoDB, blob storage, migration service, API, UI, and communication-service parameters.
 - Use the first-party JavaScript/Vite integration (`Aspire.Hosting.JavaScript` and `AddViteApp`) rather than the retired NodeJs package or community `AddNpmApp` integration.
 - For Azure publishing, use the UI Dockerfile and keep its Nginx listener, AppHost endpoint, and Azure ingress on port 8000. Route browser REST and SignalR requests through the same-origin `/api` proxy.

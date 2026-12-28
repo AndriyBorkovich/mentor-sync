@@ -59,14 +59,14 @@ builder.AddBicepTemplate(name: "communication-service", "../bicep-templates/comm
 var smtpConnectionString = builder.Configuration.GetValue<string>("cs-connectionString");
 
 // migrations service
-builder.AddProject<Projects.MentorSync_MigrationService>("migration-service")
+builder.AddDotnetProject("migration-service", "../../src/MentorSync.MigrationService/MentorSync.MigrationService.csproj")
 	.WithReference(postgresDb)
 	.WaitFor(postgresDb);
 
 var uiPort = builder.Configuration.GetValue<int>("UI_PORT");
 
 // API project
-var api = builder.AddProject<Projects.MentorSync_API>("api")
+var api = builder.AddDotnetProject("api", "../../src/MentorSync.API/MentorSync.API.csproj")
 	.WithExternalHttpEndpoints()
 	.WithReference(blobs)
 	.WaitFor(blobs)
