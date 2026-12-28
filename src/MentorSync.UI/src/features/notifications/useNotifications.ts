@@ -7,7 +7,7 @@ import {
 import { toast } from "react-toastify";
 import { getAuthTokens } from "../auth/services/authStorage";
 
-const SIGNALR_URL = `${import.meta.env.VITE_API_URL}/notificationHub`;
+const SIGNALR_URL = `${import.meta.env.VITE_API_URL || "/api"}/notificationHub`;
 
 export function useNotifications(onBookingStatusChanged?: (data: any) => void) {
     const connectionRef = useRef<HubConnection | null>(null);

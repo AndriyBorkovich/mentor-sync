@@ -77,16 +77,23 @@ var api = builder.AddProject<Projects.MentorSync_API>("api")
 	.WithEnvironment("ConnectionStrings__EmailService", smtpConnectionString)
 	.WithEnvironment(name: "UI_PORT", value: uiPort.ToString(CultureInfo.InvariantCulture));
 
-// React + Vite Frontend project
-#pragma warning disable ASPIREJAVASCRIPT001
-builder.AddViteApp(name: "ui", appDirectory: "../../src/MentorSync.UI")
-	.WithReference(api)
-	.WaitFor(api)
-	.WithEnvironment("BROWSER", "none")
-	.WithEnvironment("VITE_API_URL", api.GetEndpoint("https"))
-	.WithEndpoint("http", endpoint => endpoint.Port = uiPort)
-	.WithExternalHttpEndpoints()
-	.PublishAsStaticWebsite();
-#pragma warning restore ASPIREJAVASCRIPT001
+const string uiDirectory = "../../src/MentorSync.UI";
+
+if (builder.ExecutionContext.IsPublishMode)
+{
+	builder.AddDockerfile("ui", uiDirectory)
+		.WithReference(api)
+		.WithHttpEndpoint(targetPort: 8000)
+		.WithExternalHttpEndpoints();
+}
+else
+{
+	builder.AddViteApp(name: "ui", appDirectory: uiDirectory)
+		.WithReference(api)
+		.WaitFor(api)
+		.WithEnvironment("BROWSER", "none")
+		.WithEndpoint("http", endpoint => endpoint.Port = uiPort)
+		.WithExternalHttpEndpoints();
+}
 
 await builder.Build().RunAsync().ConfigureAwait(false);

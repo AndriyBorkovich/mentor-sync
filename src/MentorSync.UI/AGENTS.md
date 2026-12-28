@@ -14,7 +14,7 @@ This file applies to the React frontend. It supplements the repository-level gui
 - Keep truly global state in a focused Context, reusable feature behavior in hooks, and presentation-only state inside components.
 - Do not call HTTP endpoints directly from page or presentational components. Add domain service functions that use `src/shared/services/api.ts`.
 - Preserve the centralized Axios authentication/error behavior; do not create competing Axios instances.
-- Use `VITE_API_URL` for the API base URL and never embed environment-specific origins or credentials.
+- Use the same-origin `/api` proxy for REST and SignalR. `VITE_API_URL` can override it at build time for standalone usage. Never embed credentials.
 - Reuse `ProtectedRoute`, `RoleBasedRoute`, and `AuthContext`; match backend authorization policies when exposing UI actions.
 - Add routes through the existing `createBrowserRouter` configuration and preserve lazy/error/loading behavior around affected routes.
 

@@ -22,7 +22,7 @@
 
 ## Architecture invariants
 
-- This is a .NET 10 modular monolith, orchestrated with Aspire 13. Business modules are independently registered and own their data models and schema.
+- This is a .NET 10 modular monolith, orchestrated with Aspire 17. Business modules are independently registered and own their data models and schema.
 - A module may reference another module only through that module's `MentorSync.<Domain>.Contracts` project. Never reference another module's implementation project, `Data`, `Domain`, `Features`, or `Infrastructure` namespaces.
 - Put genuinely shared technical abstractions in `MentorSync.SharedKernel`; do not move domain behavior there to bypass module boundaries.
 - Backend HTTP APIs use Minimal APIs through `IEndpoint`; do not introduce MVC controllers.

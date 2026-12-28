@@ -3,7 +3,17 @@
 This guide records the decisions and compatibility review for the MentorSync
 migration from .NET 9 and Aspire 9.5.2 to .NET 10 and Aspire 13.4.6.
 
-## Version policy
+## Current servicing and deployment
+
+- The repository uses the .NET 10.0.405 SDK, EF Core 10.0.16 tooling, and Aspire
+  17.0.2. The version policy below records the original migration.
+- Aspire runs the Vite dev server locally. Azure publishes the checked-in
+  UI Dockerfile, with Nginx and Container Apps ingress on port 8000.
+- Vite and Nginx proxy same-origin `/api` requests to ASP.NET Core, stripping
+  the prefix and forwarding WebSocket upgrades for SignalR. Azure supplies
+  the upstream address to Nginx at runtime.
+
+## Original version policy
 
 - The repository SDK is pinned to `10.0.110` in `global.json`, with
   `latestPatch` roll-forward.

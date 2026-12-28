@@ -26,6 +26,7 @@ export default defineConfig(({ mode }) => {
                         process.env.services__api__https__0 ||
                         process.env.services__api__http__0,
                     changeOrigin: true,
+                    ws: true,
                     rewrite: (path) => path.replace(/^\/api/, ""),
                     secure: false,
                 },
